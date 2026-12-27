@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	"go-kanban-web/internal/kanban"
 )
@@ -32,7 +33,11 @@ func run() error {
 	http.HandleFunc("/api/delete", deleteCard)
 
 	fmt.Printf("看板运行在 http://localhost:%d\n", *port)
-	return http.ListenAndServe(fmt.Sprintf(":%d", *port), nil)
+	srv := &http.Server{
+		Addr:              fmt.Sprintf(":%d", *port),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	return srv.ListenAndServe()
 }
 
 func index(w http.ResponseWriter, r *http.Request) {
